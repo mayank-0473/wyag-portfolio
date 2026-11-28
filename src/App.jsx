@@ -221,18 +221,22 @@ export default function App() {
 
         // 3D layer stack entrance animation
         gsap.utils.toArray('.layer-card').forEach((card, i) => {
-          const baseY = i * -20;
           gsap.fromTo(
             card,
-            { y: 80 + i * 30, rotateX: 20, opacity: 0 },
             {
-              y: baseY,
-              rotateX: 0,
+              '--stack-lift': `${150 + i * 28}px`,
+              '--stack-depth': '-220px',
+              '--stack-scale': 0.84,
+              opacity: 0,
+            },
+            {
+              '--stack-lift': '0px',
+              '--stack-depth': '0px',
+              '--stack-scale': 1,
               opacity: 1,
-              duration: 0.75,
-              delay: i * 0.12,
-              ease: 'back.out(1.5)',
-              clearProps: 'rotateX',
+              duration: 1.25,
+              delay: i * 0.17,
+              ease: 'power3.out',
               scrollTrigger: {
                 trigger: '#internals-stack',
                 start: 'top 80%',
@@ -328,7 +332,19 @@ export default function App() {
 
       <main ref={mainRef} style={{ position: 'relative', zIndex: 1 }}>
         <header id="overview" className="hero">
-          <div className="container">
+          <div className="hero-chart" aria-hidden="true">
+            {Array.from({ length: 44 }, (_, index) => {
+              const wave = Math.abs(Math.sin(index * 1.73) * Math.cos(index * 0.31));
+              const height = 12 + Math.round(wave * 80);
+              return (
+                <span
+                  key={index}
+                  style={{ '--bar-height': `${height}%`, '--bar-delay': `${(index % 9) * -0.19}s` }}
+                />
+              );
+            })}
+          </div>
+          <div className="container hero-content">
             <div className="eyebrow">
               <DecryptedText text={`${PROJECT_META.repoName} • ${PROJECT_META.branch}`} />
             </div>

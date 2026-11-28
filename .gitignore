@@ -1,7 +1,5 @@
 node_modules/
 dist/
 .agents/
-public/bg/purple-desert.mp4
-public/bg/purple-desert.jpg
 *.local
 .DS_Store
