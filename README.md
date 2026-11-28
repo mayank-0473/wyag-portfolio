@@ -18,6 +18,8 @@ npm run preview
 
 ## Deploy
 
-Every push to `main` builds and deploys the site to GitHub Pages. The build uses the repository name as its Pages base path, so project pages load JavaScript and CSS assets correctly. You can also start a deployment from the Actions tab with **Deploy portfolio to GitHub Pages** → **Run workflow**.
+The repository includes a GitHub Actions workflow that builds and deploys the site to GitHub Pages on every push to `main`. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. You can also start a deployment from **Actions → Deploy portfolio to GitHub Pages → Run workflow**.
 
-The page background is generated with CSS, so the site does not rely on untracked video or image files.
+The workflow builds Vite with the repository path as its base URL, so the JavaScript, styles, background video, and poster load from the project site. The media files are tracked in `public/bg/` and included in the deployment artifact.
+
+After deployment, the site is available at <https://mayank-0473.github.io/wyag-portfolio/>.

@@ -995,46 +995,33 @@
   transition: opacity 0.2s, transform 0.2s;
 }
 
-.custom-cursor-trail {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 22px;
-  height: 22px;
-  margin: -11px 0 0 -11px;
-  border-radius: 50%;
-  background: rgba(192, 132, 252, 0.22);
-  filter: blur(8px);
-  z-index: 249;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s, width 0.25s, height 0.25s, margin 0.25s, background 0.25s;
-}
-
-.custom-cursor-dot.is-visible,
-.custom-cursor-trail.is-visible {
+.custom-cursor-dot.is-visible {
   opacity: 1;
 }
 
-.custom-cursor-trail.is-hovering {
-  width: 46px;
-  height: 46px;
-  margin: -23px 0 0 -23px;
-  background: rgba(192, 132, 252, 0.42);
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  body.has-custom-cursor input,
+  body.has-custom-cursor textarea,
+  body.has-custom-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
 }
 
 @media (hover: none) {
   .custom-cursor,
-  .custom-cursor-dot,
-  .custom-cursor-trail {
+  .custom-cursor-dot {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .custom-cursor,
-  .custom-cursor-dot,
-  .custom-cursor-trail {
+  .custom-cursor-dot {
     transition-duration: 0.01ms;
   }
 }
