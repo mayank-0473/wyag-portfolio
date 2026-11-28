@@ -33,7 +33,6 @@ const FILTERS = ['All', 'cmd_init', 'repo_*', 'index_*', 'Objects & Revs'];
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
-  { id: 'project', label: 'Project' },
   { id: 'pipeline', label: 'Pipeline' },
   { id: 'internals', label: 'Internals' },
   { id: 'contributions', label: '10 PRs' },
@@ -436,16 +435,7 @@ export default function App() {
                   A from-scratch Git implementation in Python, documented as a literate Org-mode program.
                   Explore the repository, its implementation pipeline, and the contributions featured here.
                 </p>
-                <a href={PROJECT_META.repoUrl} target="_blank" rel="noreferrer" className="btn-acid">
-                  View the GitHub project <ExternalLink size={15} />
-                </a>
               </div>
-              <a href={PROJECT_META.repoUrl} target="_blank" rel="noreferrer" className="project-repo-card" aria-label={`Open GitHub repository ${PROJECT_META.repoName}`}>
-                <div className="repo-card-top"><Github size={25} /><span>GITHUB PROJECT</span><ExternalLink size={15} /></div>
-                <strong>{PROJECT_META.repoName}</strong>
-                <p>Build the internals. Verify the behavior. Understand Git from the object store up.</p>
-                <div className="repo-tags"><span>Python</span><span>Org-Mode</span><span>Git Internals</span></div>
-              </a>
             </div>
           </div>
           <div className="container playground-container">
