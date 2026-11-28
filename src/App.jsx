@@ -66,6 +66,8 @@ export default function App() {
   const [activeFilter, setActiveFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTask, setSelectedTask] = useState(null);
+  const [selectedObject, setSelectedObject] = useState(null);
+  const [stackOpen, setStackOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showTopBtn, setShowTopBtn] = useState(false);
 
@@ -445,25 +447,39 @@ export default function App() {
         </section>
 
         <section id="internals" className="section internals-section">
-          <div className="internals-split">
-            <div className="internals-left">
+          <div className="container internals-heading">
               <div className="eyebrow">Core Internals</div>
               <h2 className="section-title" style={{ marginBottom: '16px' }}>Pure objects.<br />Addressed by hash.</h2>
               <p className="section-lead" style={{ marginBottom: 0 }}>
                 <code>wyag</code> mirrors the exact Git object store: every blob, tree, and commit
                 is zlib-compressed and content-addressed by SHA-1 under <code>.git/objects/</code>.
               </p>
-            </div>
+          </div>
+          <div className="internals-explorer">
             <div className="internals-stack-wrap">
-              <div className="internals-stack" id="internals-stack">
+              <div className={`internals-stack ${stackOpen ? 'stack-open' : ''}`} id="internals-stack">
                 {[...GIT_OBJECTS].reverse().map((obj, i) => {
                   const Icon = obj.icon;
+                  const isSelected = selectedObject?.type === obj.type;
                   return (
-                    <div
+                    <button
                       key={obj.type}
-                      className="layer-card"
+                      type="button"
+                      className={`layer-card ${isSelected ? 'is-selected' : ''}`}
                       data-layer={i}
-                      style={{ '--layer-color': obj.color, '--layer-i': i }}
+                      aria-label={`Inspect Git ${obj.type} object`}
+                      aria-pressed={isSelected}
+                      onClick={() => {
+                        setSelectedObject(obj);
+                        setStackOpen(true);
+                      }}
+                      style={{
+                        '--layer-color': obj.color,
+                        '--layer-i': i,
+                        '--fan-x': stackOpen ? `${(i - 1) * 104 - i * 4}px` : '0px',
+                        '--fan-y': stackOpen ? `${(1 - i) * 42 - i * 14}px` : '0px',
+                        '--fan-depth': stackOpen ? `${i * 20}px` : '0px',
+                      }}
                     >
                       <div className="layer-card-inner">
                         <div className="layer-label">
@@ -476,13 +492,48 @@ export default function App() {
                         <div className="layer-code">
                           <code>{obj.example}</code>
                         </div>
-                        <p className="layer-desc">{obj.desc}</p>
+                        <span className="layer-open-cue">
+                          {isSelected ? 'Selected layer' : 'Click to inspect'} <ArrowRight size={13} />
+                        </span>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
             </div>
+            <aside className={`internals-detail-panel ${selectedObject ? 'has-selection' : ''}`} aria-live="polite">
+              {selectedObject ? (() => {
+                const Icon = selectedObject.icon;
+                return (
+                  <>
+                    <div className="detail-kicker"><span style={{ background: selectedObject.color }} /> Selected object</div>
+                    <div className="detail-heading">
+                      <Icon size={22} color={selectedObject.color} />
+                      <h3>{selectedObject.type}</h3>
+                      <span>Git object</span>
+                    </div>
+                    <p className="detail-description">{selectedObject.desc}</p>
+                    <div className="detail-code"><code>{selectedObject.example}</code></div>
+                    <button
+                      type="button"
+                      className="detail-toggle"
+                      aria-expanded={stackOpen}
+                      onClick={() => setStackOpen((open) => !open)}
+                    >
+                      {stackOpen ? 'Collapse layers' : 'Open layers'}
+                      <ArrowRight size={15} />
+                    </button>
+                  </>
+                );
+              })() : (
+                <div className="detail-empty">
+                  <div className="detail-kicker"><span /> Git object store</div>
+                  <h3>Open a layer</h3>
+                  <p>Click a card to fan open the stack and inspect how Git stores it.</p>
+                  <div className="detail-orbit" aria-hidden="true"><span /><span /><span /></div>
+                </div>
+              )}
+            </aside>
           </div>
         </section>
 
