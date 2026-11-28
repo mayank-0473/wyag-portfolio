@@ -11,6 +11,7 @@ import {
   ExternalLink,
   FileCode2,
   FolderGit2,
+  Github,
   GitPullRequest,
   X,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ import DecryptedText from './components/ReactBits/DecryptedText';
 import Magnet from './components/ReactBits/Magnet';
 import ShinyText from './components/ReactBits/ShinyText';
 import CountUp from './components/ReactBits/CountUp';
+import WyagPlayground from './components/WyagPlayground';
 import { ARCHITECTURE_STEPS, PROJECT_META, TASKS } from './data/wyagData';
 import './App.css';
 
@@ -31,6 +33,7 @@ const FILTERS = ['All', 'cmd_init', 'repo_*', 'index_*', 'Objects & Revs'];
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
+  { id: 'project', label: 'Project' },
   { id: 'pipeline', label: 'Pipeline' },
   { id: 'internals', label: 'Internals' },
   { id: 'contributions', label: '10 PRs' },
@@ -422,6 +425,39 @@ export default function App() {
           </div>
         </header>
 
+        <section id="project" className="section project-section">
+          <div className="container">
+            <div className="eyebrow">Featured GitHub Project</div>
+            <div className="project-feature">
+              <div className="project-copy">
+                <div className="project-mark"><Github size={22} /><span>OPEN SOURCE REPOSITORY</span></div>
+                <h2 className="section-title">Write Yourself a Git</h2>
+                <p className="section-lead">
+                  A from-scratch Git implementation in Python, documented as a literate Org-mode program.
+                  Explore the repository, its implementation pipeline, and the contributions featured here.
+                </p>
+                <a href={PROJECT_META.repoUrl} target="_blank" rel="noreferrer" className="btn-acid">
+                  View the GitHub project <ExternalLink size={15} />
+                </a>
+              </div>
+              <a href={PROJECT_META.repoUrl} target="_blank" rel="noreferrer" className="project-repo-card" aria-label={`Open GitHub repository ${PROJECT_META.repoName}`}>
+                <div className="repo-card-top"><Github size={25} /><span>GITHUB PROJECT</span><ExternalLink size={15} /></div>
+                <strong>{PROJECT_META.repoName}</strong>
+                <p>Build the internals. Verify the behavior. Understand Git from the object store up.</p>
+                <div className="repo-tags"><span>Python</span><span>Org-Mode</span><span>Git Internals</span></div>
+              </a>
+            </div>
+          </div>
+          <div className="container playground-container">
+            <div className="playground-intro">
+              <div className="eyebrow">Interactive Demo</div>
+              <h3>Run a few Git internals.</h3>
+              <p>Initialize a workspace, create a content-addressed blob, and read it back from the object store.</p>
+            </div>
+            <WyagPlayground />
+          </div>
+        </section>
+
         <section id="pipeline" className="section" ref={archRef}>
           <div className="container">
             <div className="eyebrow">How WYAG Works</div>
@@ -635,26 +671,15 @@ export default function App() {
             <h2 className="section-title">Explore the Source</h2>
 
             <a href={PROJECT_META.issuesUrl} target="_blank" rel="noreferrer" className="link-row">
-              <div>
-                <small>GitHub Issues</small>
-                Mayank Gupta (R21-T021 → T030)
-              </div>
+              <div><small>GitHub Issues</small>Mayank Gupta (R21-T021 → T030)</div>
               <span className="arrow-circle"><ArrowRight size={22} /></span>
             </a>
-
             <a href={PROJECT_META.pullsUrl} target="_blank" rel="noreferrer" className="link-row">
-              <div>
-                <small>Pull Requests</small>
-                S-AI-Projects / Pulls #114–#123
-              </div>
+              <div><small>Pull Requests</small>S-AI-Projects / Pulls #114–#123</div>
               <span className="arrow-circle"><ArrowRight size={22} /></span>
             </a>
-
             <a href={PROJECT_META.upstreamUrl} target="_blank" rel="noreferrer" className="link-row">
-              <div>
-                <small>Upstream Literate Program</small>
-                thblt / write-yourself-a-git
-              </div>
+              <div><small>Upstream Literate Program</small>thblt / write-yourself-a-git</div>
               <span className="arrow-circle"><ArrowRight size={22} /></span>
             </a>
           </div>
