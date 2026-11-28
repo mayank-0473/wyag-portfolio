@@ -219,6 +219,29 @@ export default function App() {
           );
         });
 
+        // 3D layer stack entrance animation
+        gsap.utils.toArray('.layer-card').forEach((card, i) => {
+          const baseY = i * -20;
+          gsap.fromTo(
+            card,
+            { y: 80 + i * 30, rotateX: 20, opacity: 0 },
+            {
+              y: baseY,
+              rotateX: 0,
+              opacity: 1,
+              duration: 0.75,
+              delay: i * 0.12,
+              ease: 'back.out(1.5)',
+              clearProps: 'rotateX',
+              scrollTrigger: {
+                trigger: '#internals-stack',
+                start: 'top 80%',
+                once: true,
+              },
+            }
+          );
+        });
+
         SECTIONS.forEach(({ id }) => {
           const el = document.getElementById(id);
           if (!el) return;
@@ -246,10 +269,10 @@ export default function App() {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        gsap.utils.toArray('.flashcard').forEach((card) => {
+        gsap.utils.toArray('.flashcard-sticky-wrap').forEach((wrap) => {
           gsap.fromTo(
-            card,
-            { scale: 0.92, y: 40, opacity: 0 },
+            wrap.querySelector('.flashcard') || wrap,
+            { scale: 0.94, y: 50, opacity: 0 },
             {
               scale: 1,
               y: 0,
@@ -258,7 +281,7 @@ export default function App() {
               ease: 'back.out(1.4)',
               clearProps: 'opacity,scale,y',
               scrollTrigger: {
-                trigger: card,
+                trigger: wrap,
                 start: 'top 92%',
                 once: true,
               },
@@ -405,42 +428,49 @@ export default function App() {
           </div>
         </section>
 
-        <section id="internals" className="section">
-          <div className="container">
-            <div className="eyebrow">Core Internals</div>
-            <h2 className="section-title">Content-Addressable Store</h2>
-            <p className="section-lead">
-              <code>wyag</code> interoperates with real Git repositories by implementing the exact
-              object format, index binary layout, and ref resolution rules under <code>.git/</code>.
-            </p>
-
-            <div className="objects-grid">
-              {GIT_OBJECTS.map((obj) => {
-                const Icon = obj.icon;
-                return (
-                  <SpotlightCard
-                    key={obj.type}
-                    className="task-card pop-node"
-                    spotlightColor={`${obj.color}28`}
-                  >
-                    <div className="task-top">
-                      <span className="task-id" style={{ color: obj.color, background: `${obj.color}1a` }}>
-                        object: {obj.type}
-                      </span>
-                      <Icon size={18} color={obj.color} />
+        <section id="internals" className="section internals-section">
+          <div className="internals-split">
+            <div className="internals-left">
+              <div className="eyebrow">Core Internals</div>
+              <h2 className="section-title" style={{ marginBottom: '16px' }}>Pure objects.<br />Addressed by hash.</h2>
+              <p className="section-lead" style={{ marginBottom: 0 }}>
+                <code>wyag</code> mirrors the exact Git object store: every blob, tree, and commit
+                is zlib-compressed and content-addressed by SHA-1 under <code>.git/objects/</code>.
+              </p>
+            </div>
+            <div className="internals-stack-wrap">
+              <div className="internals-stack" id="internals-stack">
+                {[...GIT_OBJECTS].reverse().map((obj, i) => {
+                  const Icon = obj.icon;
+                  return (
+                    <div
+                      key={obj.type}
+                      className="layer-card"
+                      data-layer={i}
+                      style={{ '--layer-color': obj.color, '--layer-i': i }}
+                    >
+                      <div className="layer-card-inner">
+                        <div className="layer-label">
+                          <span className="layer-dot" style={{ background: obj.color }} />
+                          <span style={{ fontFamily: 'var(--mono)', fontSize: '12px', color: 'var(--mu)' }}>
+                            object: {obj.type}
+                          </span>
+                          <Icon size={16} color={obj.color} style={{ marginLeft: 'auto' }} />
+                        </div>
+                        <div className="layer-code">
+                          <code>{obj.example}</code>
+                        </div>
+                        <p className="layer-desc">{obj.desc}</p>
+                      </div>
                     </div>
-                    <p className="task-summary">{obj.desc}</p>
-                    <div className="task-cmd">
-                      <code>{obj.example}</code>
-                    </div>
-                  </SpotlightCard>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
 
-        <section id="contributions" className="section">
+        <section id="contributions" className="section contributions-section">
           <div className="container">
             <div className="eyebrow">Contributions</div>
             <h2 className="section-title">10 Issues &amp; Pull Requests</h2>
@@ -473,67 +503,60 @@ export default function App() {
 
             <div ref={deckRef} className="flashcard-deck">
               {filteredTasks.map((task, idx) => (
-                <SpotlightCard
-                  key={task.id}
-                  className="flashcard"
-                  spotlightColor="rgba(192, 132, 252, 0.18)"
-                  style={{ cursor: 'pointer', zIndex: idx + 1 }}
-                  onClick={() => setSelectedTask(task)}
-                >
-                  <div>
-                    <div className="flashcard-num">#{task.prNumber}</div>
-                    <div className="flashcard-meta">
-                      {task.id} • {task.taskType}
-                    </div>
-                    <h3 className="task-title" style={{ fontSize: '22px' }}>
-                      {task.title}
-                    </h3>
-                    <p className="task-summary" style={{ marginBottom: '12px' }}>
-                      {task.summary}
-                    </p>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        fontSize: '12px',
-                        fontFamily: 'var(--mono)',
-                        color: 'var(--g)',
-                      }}
-                    >
-                      <CheckCircle2 size={14} />
-                      {task.targetFn}
-                    </span>
-                  </div>
+                <div key={task.id} className="flashcard-sticky-wrap" style={{ top: `${80 + idx * 8}px`, zIndex: idx + 1 }}>
+                  <SpotlightCard
+                    className="flashcard"
+                    spotlightColor="rgba(192, 132, 252, 0.18)"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => setSelectedTask(task)}
+                  >
+                    <div className="flashcard-inner">
+                      <div className="flashcard-left">
+                        <div className="flashcard-num">#{task.prNumber}</div>
+                        <div className="flashcard-meta">
+                          {task.id} • {task.taskType}
+                        </div>
+                        <h3 className="task-title" style={{ fontSize: '22px' }}>
+                          {task.title}
+                        </h3>
+                        <p className="task-summary" style={{ marginBottom: '12px' }}>
+                          {task.summary}
+                        </p>
+                        <span className="flashcard-fn">
+                          <CheckCircle2 size={14} />
+                          {task.targetFn}
+                        </span>
+                      </div>
 
-                  <div className="flashcard-right" onClick={(e) => e.stopPropagation()}>
-                    <div className="task-cmd" style={{ marginBottom: 0 }}>
-                      <code>$ {task.verification}</code>
+                      <div className="flashcard-right" onClick={(e) => e.stopPropagation()}>
+                        <div className="task-cmd" style={{ marginBottom: 0 }}>
+                          <code>$ {task.verification}</code>
+                        </div>
+                        <div className="task-links">
+                          <a
+                            href={task.issueUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="task-link"
+                          >
+                            <CircleDot size={13} color="#c084fc" />
+                            Issue #{task.issueNumber}
+                          </a>
+                          <a
+                            href={task.prUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn-acid"
+                            style={{ padding: '8px 16px', fontSize: '12px' }}
+                          >
+                            <GitPullRequest size={13} />
+                            PR #{task.prNumber}
+                          </a>
+                        </div>
+                      </div>
                     </div>
-
-                    <div className="task-links">
-                      <a
-                        href={task.issueUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="task-link"
-                      >
-                        <CircleDot size={13} color="#c084fc" />
-                        Issue #{task.issueNumber}
-                      </a>
-                      <a
-                        href={task.prUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-acid"
-                        style={{ padding: '8px 16px', fontSize: '12px' }}
-                      >
-                        <GitPullRequest size={13} />
-                        PR #{task.prNumber}
-                      </a>
-                    </div>
-                  </div>
-                </SpotlightCard>
+                  </SpotlightCard>
+                </div>
               ))}
             </div>
           </div>
